@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BRINGUP INTERNATIONAL | Connecting Generations</title><meta name="description" content="BRINGUP INTERNATIONAL connects generations through learning, mentorship, giving, and service. We create opportunities for the next generation and local communities to learn from each other and grow together.">
+<meta name="bringup-portal" content=""><title>BRINGUP INTERNATIONAL | Connecting Generations</title><meta name="description" content="BRINGUP INTERNATIONAL connects generations through learning, mentorship, giving, and service. We create opportunities for the next generation and local communities to learn from each other and grow together.">
 <link rel="icon" href="symbol.png">
 <style>
 :root{--navy:#133e52;--teal:#167780;--sky:#e9f5f9;--cream:#fffaf0;--coral:#eea18a;--yellow:#f3d278;--mint:#c8dfcf;--muted:#516975}
@@ -34,11 +34,11 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-weight:650;letter-spacing:-.045em;line-height
 .baseco-frames figure{margin:0}.baseco-frames img{display:block;width:100%;height:auto;border-radius:5px}
 .baseco-frames figcaption{margin-top:8px;font-size:14px}
 @media(max-width:700px){.baseco-frames{grid-template-columns:1fr;gap:20px}}
-</style></head><body>
+[data-portal][hidden]{display:none!important}</style></head><body>
 <a href="#main" class="skip" data-i18n="skip">Skip to content</a>
 <header><div class="wrap header-inner"><a class="brand" href="#" aria-label="BRINGUP INTERNATIONAL US · D² 스테이션 6103"><img src="logo.png" alt="BRINGUP INTERNATIONAL US"><span class="brand-suffix" aria-hidden="true"><span class="brand-suffix-ko" lang="ko">미주</span><span class="brand-suffix-en" lang="en">US</span></span><span class="brand-subtitle" lang="ko">D<sup>2</sup> 스테이션 6103</span></a><nav aria-label="Main navigation">
 <a href="#mission" data-i18n="navMission">Our Mission</a><a href="#work" data-i18n="navWork">Our Work</a><a href="#team" data-i18n="navTeam">Our People</a><a class="nav-cta" href="#join" data-i18n="navJoin">Get Involved</a>
-</nav><div class="languages" role="group" aria-label="Language"><button type="button" lang="en" data-language="en" aria-pressed="true">English</button><button type="button" lang="ko" data-language="ko" aria-pressed="false">한국어</button></div></div></header>
+<a hidden data-portal="/member-login" data-i18n="navMemberLogin">Member sign in</a><a hidden data-portal="/signup" data-i18n="navMemberSignup">Join</a></nav><div class="languages" role="group" aria-label="Language"><button type="button" lang="en" data-language="en" aria-pressed="true">English</button><button type="button" lang="ko" data-language="ko" aria-pressed="false">한국어</button></div></div></header>
 <main id="main"><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><h1 data-i18n="heroTitle">Love connects generations.
 Service opens the way to tomorrow.</h1><p data-i18n="heroText">BRINGUP INTERNATIONAL connects generations through learning, mentorship, giving, and service. We create opportunities for the next generation and local communities to learn from each other and grow together.</p><div class="actions"><a class="button" href="#work" data-i18n="heroCta">Explore our work</a><a class="text-link" href="#join" data-i18n="heroSecondary">Get involved</a></div></div><figure class="hero-photo"><picture><source media="(prefers-reduced-motion: reduce)" srcset="baseco-singing.jpg"><img src="baseco-singing.gif" alt="Performers on an indoor stage in Baseco" data-alt="basecoHeroAlt" width="640" height="360" fetchpriority="high"></picture></figure></div></section>
 <section class="wrap section mission" id="mission"><div><h2 data-i18n="missionTitle">Our Mission</h2></div><div><p class="mission-statement" data-i18n="missionText">We are a community that connects generations through unconditional love, embraces the world through service, and builds a hopeful tomorrow.</p></div></section>
@@ -388,6 +388,19 @@ function setLanguage(nextLanguage) {
 }
 document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
 document.querySelectorAll('[data-way]').forEach(button => button.addEventListener('click', () => { selectedWay = button.dataset.way; renderParticipation(); }));
+
+translations.navMemberLogin = ['Member sign in', '회원 로그인'];
+translations.navMemberSignup = ['Join', '회원가입'];
+const portalSetting = document.querySelector('meta[name="bringup-portal"]').content.trim();
+if (portalSetting) {
+  const portal = URL.canParse(portalSetting) ? new URL(portalSetting) : null;
+  if (portal && (portal.protocol === 'https:' || (portal.protocol === 'http:' && portal.hostname === '127.0.0.1'))) {
+    document.querySelectorAll('[data-portal]').forEach(link => {
+      link.href = new URL(link.dataset.portal, portal.origin).href;
+      link.hidden = false;
+    });
+  }
+}
 
 setLanguage(language);
 </script></body></html>
