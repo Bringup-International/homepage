@@ -1,0 +1,43 @@
+#menu {display:none}
+.zelle-info {margin:16px 0;padding:16px;background:white;border-left:4px solid var(--teal);color:var(--navy)}
+.zelle-info p {margin-bottom:0}
+.zelle-info strong {display:block;margin-top:6px;font-size:18px;overflow-wrap:anywhere;user-select:all}
+header nav {gap:16px}
+header nav a {white-space:nowrap}
+.languages button {min-height:44px}
+.hero-photo img {height:auto}
+.hero-photo button {background:transparent;border:1px solid #ffffff66;color:white;border-radius:30px;padding:8px 16px;margin-top:12px;font-size:14px}
+.program {display:flex;flex-direction:column}
+.program .save {margin-top:auto;padding-top:22px}
+.save button,.plain {color:var(--teal);border:none;background:none;padding:8px 0;font-weight:650;text-decoration:underline;text-underline-offset:5px}
+.save button[aria-pressed=true] {color:var(--navy)}
+#members {background:var(--sky)}
+.member-grid {display:grid;grid-template-columns:1fr 1.15fr;gap:7%;align-items:start}
+#members h2 {font-family:Georgia,'Malgun Gothic',serif;font-weight:500}
+#members form {background:white;border-radius:10px;padding:clamp(20px,4vw,48px);min-width:0}
+#members :is(select,textarea) {display:block;width:100%;padding:12px;font:inherit;color:var(--navy);background:#fff;border:1px solid #72909b;border-radius:5px;margin:5px 0 16px}
+#members label {font-weight:650}
+#members a {overflow-wrap:anywhere}
+#saved {list-style:none;padding:0}
+#saved li {border-bottom:1px solid #133e5226;display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+#members .actions {gap:14px;margin:16px 0}
+#members summary {cursor:pointer;font-weight:650;padding:12px 0}
+#members details {border-top:1px solid #133e5226}
+.button {border:0}
+.footer-links {flex-wrap:wrap}
+@media(max-width:1150px){
+ html {scroll-padding-top:90px}
+ .header-inner {min-height:78px;gap:4px;padding:8px 4%;flex-wrap:nowrap}
+ .header-inner>.brand {width:min(48%,225px);flex:0 1 auto}
+ .header-inner>.languages {margin-left:auto;order:0}
+ .languages button[aria-pressed=true] {display:none}
+ #menu {display:block;background:var(--navy);border:0;color:white;border-radius:5px;width:44px;height:44px;font-size:20px}
+ header nav {display:none;position:absolute;top:100%;left:0;width:100%;background:#fffdf9;padding:12px 6% 22px;box-shadow:0 16px 20px #133e521a;max-height:70vh;overflow:auto}
+ #menu[aria-expanded=true]+nav {display:grid;grid-template-columns:1fr;gap:4px}
+ header nav a {font-size:16px;padding:11px}
+}
+@media(max-width:850px){
+ .member-grid,.programs,.join-grid {grid-template-columns:1fr;gap:30px}
+}
+#email {width:100%;padding:12px;font:inherit;border:1px solid #72909b;border-radius:5px;margin:5px 0 16px}
+#donate {scroll-margin-top:12px}

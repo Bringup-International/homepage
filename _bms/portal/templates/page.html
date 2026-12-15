@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} | BRINGUP US</title>
+<style>
+*{box-sizing:border-box}body{background:#e9f5f9;color:#133e52;font:16px/1.6 system-ui;margin:0}main{max-width:800px;margin:auto;padding:4%}nav,article{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav img{width:170px}section,details{background:white;padding:clamp(14px,4vw,30px);border-radius:14px;margin:18px 0}h1{font:2.2rem Georgia}h2{font-size:19px}a{color:#12646c}input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #74919e}input:not([type=checkbox]),select{width:100%}button{background:#133e52;color:white;cursor:pointer}label{font-weight:600}form>div{margin-bottom:16px}.errorlist{color:#a21d28}.helptext,small{font-size:14px;color:#456}article{padding:12px 0;border-bottom:1px solid #ddd}strong{color:#12646c;user-select:all}summary{cursor:pointer}header{background:#133e52;color:white;padding:24px;border-radius:14px}header strong{color:#f3d278;font-size:22px}
+</style><main>
+<nav><a href="/"><img src="/logo.png" alt="BRINGUP"></a>
+{% if user.is_authenticated %}<a href="/dashboard">My BRINGUP</a><a href="/profile">Profile</a><form method="post" action="/logout">{% csrf_token %}<button>Sign out</button></form>
+{% else %}<a href="/member-login">Sign in</a><a href="/signup">Join</a>{% endif %}
+{% if user.is_staff %}<a href="/admin/">Admin</a><a href="/import">CSV</a><a href="/summary">Report</a>{% endif %}</nav>
+<p>Local preview · 테스트 전용 · Use sample data only</p>
+<h1>{{ title }}</h1>
+{% if member %}
+<header>{{ member.profile }} · <strong>{{ member }}</strong><br>Confirmed this year · 올해 확인된 기부금 <strong>${{ total|floatformat:2 }}</strong></header>
+<section><h2>My giving · 기부 내역</h2>
+{% for c in claims %}<article>{{ c.date|date:"Y-m-d" }} · {{ c.fund }} · {{ c.method }} · ${{ c.amount }}
+{% if c.entry.confirmed %}Confirmed · 확인 완료{% elif c.entry %}Under review · 검토 중{% else %}Pending · 대기{% endif %}
+<strong>{{ member }} {{ c.ref }}</strong></article>{% empty %}No reports yet · 신고 내역이 없습니다.{% endfor %}
+<h2>Receipts · 영수증</h2>{% for r in receipts %}<p><a href="/receipt/{{ r.pk }}">{{ r.snapshot.year }} · USD {{ r.snapshot.total }} · PDF #{{ r.pk }}</a></p>{% empty %}No documents yet{% endfor %}</section>
+<section><h2>Volunteer · 봉사활동</h2>
+{% for e in events %}<form action="/attend/{{ e.pk }}" method="post">{% csrf_token %}{{ e }} · {{ e.starts }} <button>Join · 신청</button></form>{% endfor %}
+{% for item in registrations %}<p>{{ item.event }} · Registered · {{ item.minutes }} min</p>{% empty %}No registrations{% endfor %}</section>
+{% endif %}
+{% if form %}<section>
+{% if member %}<h2>Report a gift · 기부 신고</h2><p>USD only. No funds will be transferred. Use the reference above for matching. 신고 후 실제 입금 확인을 거칩니다.</p>{% endif %}
+{% if terms %}<details><summary>Terms · 약관</summary>{{ terms }}</details><details><summary>Privacy · 개인정보</summary>{{ privacy }}</details>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ extra.as_div }}{{ form.as_div }}<button>Continue · 계속</button></form></section>{% endif %}
+</main></html>
