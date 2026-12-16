@@ -102,6 +102,24 @@ class Claim(m.Model):
 
 
 class Entry(m.Model):
+    class ExceptionReason(m.TextChoices):
+        MISSING = "missing", "메모 누락"
+        FORMAT = "format", "회원번호·참조코드 형식 확인"
+        UNKNOWN = "unknown", "신고 참조코드 미확인"
+        MEMBER = "member", "회원번호 불일치"
+        AMOUNT = "amount", "금액 불일치"
+        METHOD = "method", "입금 방식 불일치"
+        USED = "used", "이미 연결된 신고"
+        MULTIPLE = "multiple", "동일 신고에 여러 거래"
+
+    import_exception = m.CharField(
+        "가져올 때 예외 사유",
+        max_length=12,
+        choices=ExceptionReason.choices,
+        default="",
+        blank=True,
+        editable=False,
+    )
     source = m.CharField(max_length=60)
     external = m.CharField(max_length=100)
     date = m.DateField()
@@ -115,17 +133,37 @@ class Entry(m.Model):
         constraints = [
             m.UniqueConstraint(fields=["source", "external"], name="source_transaction")
         ]
-        permissions = [("confirm_entry", "Confirm bank reconciliation")]
+        permissions = [
+            ("confirm_entry", "Confirm bank reconciliation"),
+            ("export_summary", "Export aggregate financial summary"),
+        ]
 
     def candidate(self):
+        return self.match_result()[0]
+
+    def match_result(self):
+        reason = self.ExceptionReason
         parts = self.memo.split()
+        if not parts:
+            return None, reason.MISSING
         if len(parts) != 2:
-            return None
-        c = Claim.objects.filter(
-            ref=parts[1], amount=self.amount, method=self.method, entry=None
-        ).first()
-        if c and c.donor.member and str(c.donor.member) == parts[0]:
-            return c
+            return None, reason.FORMAT
+        c = (
+            Claim.objects.select_related("donor__member", "entry")
+            .filter(ref=parts[1])
+            .first()
+        )
+        if not c:
+            return None, reason.UNKNOWN
+        if not c.donor.member or str(c.donor.member) != parts[0]:
+            return None, reason.MEMBER
+        if c.amount != self.amount:
+            return None, reason.AMOUNT
+        if c.method != self.method:
+            return None, reason.METHOD
+        if hasattr(c, "entry"):
+            return None, reason.USED
+        return c, ""
 
     def clean(self):
         from django.core.exceptions import ValidationError
@@ -147,7 +185,10 @@ class Receipt(m.Model):
     void = m.BooleanField(default=False)
 
     class Meta:
-        permissions = [("issue_receipt", "Approve and issue receipts")]
+        permissions = [
+            ("issue_receipt", "Approve and issue receipts"),
+            ("void_receipt", "Void receipts with a recorded reason"),
+        ]
 
 
 class Allocation(m.Model):
@@ -168,6 +209,7 @@ class Audit(m.Model):
     at = m.DateTimeField(auto_now_add=True)
     action = m.CharField(max_length=100)
     target = m.CharField(max_length=120)
+    reason = m.CharField(max_length=300, blank=True, default="")
 
 
 class Event(m.Model):

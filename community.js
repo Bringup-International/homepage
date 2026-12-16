@@ -81,7 +81,7 @@ document.querySelector('#inquiry').onsubmit = event => {
 };
 setLanguage(language);
 document.querySelectorAll('a[href="#donate"]').forEach(a => a.onclick = () => document.querySelector('#donate').open = true);
-if (portalSetting && new URL(portalSetting,location.href).origin === location.origin) {
+if (integrated) {
   translations.compose = ['Send message','문의 보내기'];
   translations.notice = ['Do not include sensitive information.','민감한 정보는 입력하지 마세요.'];
   document.querySelector('#reply').hidden = false;

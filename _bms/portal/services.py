@@ -1,5 +1,7 @@
 import csv, io
-from collections import defaultdict
+import hashlib
+import json
+from collections import Counter, defaultdict
 from django.db import transaction
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.utils.timezone import localdate
@@ -9,45 +11,115 @@ from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from .models import Entry, Receipt, Allocation, Audit
 
 
-def audit(actor, action, obj):
+def audit(actor, action, obj, *, reason=""):
     Audit.objects.create(
-        actor=actor, action=action, target=f"{obj._meta.label}:{obj.pk}"
+        actor=actor, action=action, target=f"{obj._meta.label}:{obj.pk}", reason=reason
     )
 
 
 @transaction.atomic
-def ingest(user, stream):
+def plan_import(user, stream):
+    return ingest(user, stream, preview=True)
+
+
+@transaction.atomic
+def ingest(user, stream, *, preview=False, expected=None):
     if not user.has_perm("portal.add_entry"):
         raise PermissionDenied
     reader = csv.DictReader(stream)
     columns = ["source", "external", "date", "amount", "method", "memo"]
     if reader.fieldnames != columns:
         raise ValidationError("Expected " + ",".join(columns))
-    count = 0
+    rows = {}
+    used = {}
+    duplicates = 0
     for row in reader:
         if None in row or None in row.values():
             raise ValidationError("Invalid columns")
         item = Entry(**{k: v.strip() for k, v in row.items()})
         item.full_clean(validate_constraints=False)
-        previous = Entry.objects.filter(
-            source=item.source, external=item.external
-        ).first()
+        key = (item.source, item.external)
+        previous = (
+            rows.get(key)
+            or Entry.objects.filter(source=item.source, external=item.external).first()
+        )
         if previous:
             if any(getattr(previous, key) != getattr(item, key) for key in columns):
                 raise ValidationError("Conflicting transaction")
+            duplicates += 1
             continue
-        item.claim = item.candidate()
+        item.claim, item.import_exception = item.match_result()
+        if item.claim_id and item.claim_id in used:
+            used[item.claim_id].import_exception = Entry.ExceptionReason.MULTIPLE
+            item.import_exception = Entry.ExceptionReason.MULTIPLE
+            used[item.claim_id].claim = None
+            item.claim = None
+        elif item.claim_id:
+            used[item.claim_id] = item
+        rows[key] = item
+    if not rows and not duplicates:
+        raise ValidationError("No transactions")
+    plan = dict(
+        new=len(rows),
+        duplicates=duplicates,
+        total=sum(row.amount for row in rows.values()),
+        unmatched=sum(row.claim_id is None for row in rows.values()),
+        matches=[
+            (key, row.claim_id, row.import_exception) for key, row in rows.items()
+        ],
+        reasons=dict(
+            Counter(
+                row.get_import_exception_display()
+                for row in rows.values()
+                if row.import_exception
+            )
+        ),
+    )
+    if preview:
+        return plan
+    if expected is not None and expected != plan:
+        raise ValidationError("Stale preview")
+    for item in rows.values():
         item.save()
         audit(user, "import", item)
-        count += 1
-    return count
+
+    return len(rows)
+
+
+def require_independent_review(user, rows):
+    """Check the entire selection before changing any ledger state."""
+    targets = {f"portal.Entry:{row.pk}" for row in rows}
+    claims = {f"portal.Claim:{row.claim_id}" for row in rows if row.claim_id}
+    history = Audit.objects.filter(target__in=targets | claims)
+    if history.filter(
+        actor=user, action__in=["add", "import", "edit", "report"]
+    ).exists():
+        raise ValidationError(
+            "An independent reviewer must approve these transactions."
+        )
+    recorded = set(
+        history.filter(action__in=["add", "import"]).values_list("target", flat=True)
+    )
+    if not targets.issubset(recorded):
+        raise ValidationError(
+            "Missing transaction intake history. Review the ledger first."
+        )
+    if any(
+        row.claim_id
+        and row.claim.donor.member_id
+        and row.claim.donor.member.profile.user_id == user.pk
+        for row in rows
+    ):
+        raise ValidationError("You cannot approve your own donation.")
 
 
 @transaction.atomic
 def confirm(user, entries):
     if not user.has_perm("portal.confirm_entry"):
         raise PermissionDenied
-    for item in entries.select_for_update().filter(confirmed=False):
+    rows = list(entries.select_for_update().filter(confirmed=False))
+    require_independent_review(user, rows)
+    for item in rows:
         if not item.claim_id:
             raise ValidationError("Assign a claim first")
         item.full_clean()
@@ -85,37 +157,81 @@ def pdf(receipt):
     return buf.getvalue()
 
 
-@transaction.atomic
-def issue(user, entries):
+def receipt_plan(user, entries):
     if not user.has_perm("portal.issue_receipt"):
         raise PermissionDenied
     groups = defaultdict(list)
-    for e in entries.select_for_update().order_by("date", "pk"):
-        if not e.confirmed or e.allocation_set.filter(active=True).exists():
+    selected = list(entries.order_by("date", "pk"))
+    require_independent_review(user, selected)
+    for e in selected:
+        if (
+            not e.confirmed
+            or not e.claim_id
+            or e.allocation_set.filter(active=True).exists()
+        ):
             raise ValidationError("Unconfirmed or already issued")
         groups[e.claim.donor, e.date.year].append(e)
+    if not groups:
+        raise ValidationError("No transactions selected")
+    batch = []
     for (donor, year), rows in groups.items():
         data = dict(
+            donor_id=donor.pk,
+            entry_ids=[e.pk for e in rows],
+            previous_receipts=sorted(
+                set(
+                    Allocation.objects.filter(entry__in=rows, active=False).values_list(
+                        "receipt_id", flat=True
+                    )
+                )
+            ),
             name=donor.name,
             year=year,
             issued=str(localdate()),
             total=str(sum(e.amount for e in rows)),
             items=[[str(e.date), e.method, e.claim.fund, str(e.amount)] for e in rows],
         )
-        r = Receipt.objects.create(donor=donor, snapshot=data, document=b"")
-        r.document = pdf(r)
-        r.save()
-        Allocation.objects.bulk_create([Allocation(receipt=r, entry=e) for e in rows])
-        audit(user, "issued", r)
-    return len(groups)
+        batch.append(data)
+    return batch
+
+
+def review_digest(batch):
+    return hashlib.sha256(json.dumps(batch, sort_keys=True).encode()).hexdigest()
 
 
 @transaction.atomic
-def void(user, receipts):
-    if not user.has_perm("portal.issue_receipt"):
+def issue(user, entries, *, expected=None):
+    batch = receipt_plan(user, entries.select_for_update())
+    if expected is not None and review_digest(batch) != expected:
+        raise ValidationError("Selection or details changed. Review again.")
+    for data in batch:
+        r = Receipt.objects.create(
+            donor_id=data["donor_id"], snapshot=data, document=b""
+        )
+        r.document = pdf(r)
+        r.save()
+        Allocation.objects.bulk_create(
+            [Allocation(receipt=r, entry_id=pk) for pk in data["entry_ids"]]
+        )
+        audit(user, "issued", r)
+    return len(batch)
+
+
+@transaction.atomic
+def void(user, receipts, *, reason, expected=None):
+    if not user.has_perm("portal.void_receipt"):
         raise PermissionDenied
-    for r in receipts.select_for_update().filter(void=False):
+    reason = reason.strip()
+    if not reason or len(reason) > 300 or "\x00" in reason:
+        raise ValidationError("Enter a reason of 1–300 characters.")
+    rows = list(receipts.select_for_update().order_by("pk").defer("document"))
+    if not rows or any(r.void for r in rows):
+        raise ValidationError("Select active receipts only.")
+    if expected is not None and [r.pk for r in rows] != expected:
+        raise ValidationError("Selection changed. Review again.")
+    for r in rows:
         r.void = True
         r.save()
         r.allocation_set.update(active=False)
-        audit(user, "void", r)
+        audit(user, "void", r, reason=reason)
+    return len(rows)

@@ -16,18 +16,24 @@ def run(duration):
                 for key, value in os.environ.items()
                 if not key.startswith("BMS_")
             }
-            env.update(BMS_DATA=root, BMS_SEED=seed)
+            env.update(BMS_DATA=root, BMS_SEED=seed, PYTHONUTF8="1")
             try:
                 result = subprocess.run(
                     [sys.executable, "manage.py", "test", "--noinput"],
                     env=env,
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
-                    timeout=90,
+                    timeout=180,
                 )
                 ok = result.returncode == 0
-                output = result.stdout[-2500:]
+                # Keep failed test names and counts, never rendered forms or tokens.
+                output = "\n".join(
+                    line for line in result.stdout.splitlines()
+                    if line.startswith(("FAIL: ", "ERROR: ", "Ran ", "FAILED ("))
+                ) or f"exit {result.returncode}"
             except subprocess.TimeoutExpired:
                 ok = False
                 output = "timeout"

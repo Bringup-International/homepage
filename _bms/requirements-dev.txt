@@ -1,3 +1,4 @@
 -r requirements.txt
 playwright>=1.50,<2
 ruff
+pgserver==0.1.4; sys_platform == "win32"

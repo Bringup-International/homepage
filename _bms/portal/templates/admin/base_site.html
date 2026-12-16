@@ -1,2 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% block nav-global %}<a href="/import">Import CSV</a> · <a href="/summary">Financial summary</a>{% endblock %}
+{% block nav-global %}
+{% if perms.portal.add_entry %}<a href="/import">Import CSV</a>{% endif %}
+{% if perms.portal.export_summary %}<a href="/reports">Financial summary</a>{% endif %}
+{% endblock %}

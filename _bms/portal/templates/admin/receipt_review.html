@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>선택한 거래만 포함됩니다. 후원자와 연도별 합계를 확인하세요. 세무용으로 사용할 수 없는 테스트 문서입니다.</p>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="action" value="generate">
+<input type="hidden" name="approval" value="{{ approval }}">
+{% for group in batch %}
+<div class="module">
+<h2>{{ group.year }} · {{ group.name }} (#{{ group.donor_id }}) · {{ group.items|length }}건 · USD {{ group.total }}</h2>
+{% if group.previous_receipts %}<p>관련 취소 영수증 번호 {{ group.previous_receipts|join:", " }}</p>{% endif %}
+{% for pk in group.entry_ids %}<input type="hidden" name="_selected_action" value="{{ pk }}">{% endfor %}
+<table>
+<thead><tr><th>입금일</th><th>방식</th><th>기금</th><th>USD</th></tr></thead>
+<tbody>{% for date, method, fund, amount in group.items %}
+<tr><td>{{ date }}</td><td>{{ method }}</td><td>{{ fund }}</td><td>{{ amount }}</td></tr>
+{% endfor %}</tbody></table>
+</div>
+{% endfor %}
+<div class="submit-row"><input type="submit" value="검토 완료 · 테스트 PDF 생성">
+<a href="{{ request.get_full_path }}">취소</a></div>
+</form>
+{% endblock %}

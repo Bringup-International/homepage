@@ -4,6 +4,12 @@
 .zelle-info strong {display:block;margin-top:6px;font-size:18px;overflow-wrap:anywhere;user-select:all}
 header nav {gap:16px}
 header nav a {white-space:nowrap}
+.account-nav {display:flex;gap:10px;align-items:center;border-left:1px solid #bdd1d4;padding-left:12px}
+.account-nav form {margin:0}
+.account-nav button,.account-nav a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--navy);white-space:nowrap}
+.account-nav button {background:none;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600}
+.account-nav a[data-portal="/signup"],.account-nav a[data-portal="/dashboard"] {background:var(--navy);color:white;border-radius:6px;padding:10px 14px}
+@media(min-width:1351px){header nav:has(.account-nav){gap:11px}}
 .languages button {min-height:44px}
 .hero-photo img {height:auto}
 .hero-photo button {background:transparent;border:1px solid #ffffff66;color:white;border-radius:30px;padding:8px 16px;margin-top:12px;font-size:14px}
@@ -25,7 +31,10 @@ header nav a {white-space:nowrap}
 #members details {border-top:1px solid #133e5226}
 .button {border:0}
 .footer-links {flex-wrap:wrap}
-@media(max-width:1150px){
+@media(max-width:1350px){
+ .account-nav {border-left:none;border-top:1px solid #bdd1d4;padding:12px 0 0}
+ .account-nav>* {flex:1}
+ .account-nav button {width:100%}
  html {scroll-padding-top:90px}
  .header-inner {min-height:78px;gap:4px;padding:8px 4%;flex-wrap:nowrap}
  .header-inner>.brand {width:min(48%,225px);flex:0 1 auto}

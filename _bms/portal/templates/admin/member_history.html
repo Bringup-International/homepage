@@ -1,0 +1,30 @@
+{% extends "admin/change_form.html" %}
+{% block after_field_sets %}
+{{ block.super }}
+{% if perms.portal.view_entry %}
+<section class="module"><h2>확정 입금 · 최근 10건</h2>
+{% for row in payments %}
+<p><a href="{% url 'admin:portal_entry_change' row.pk %}">{{ row.date|date:"Y-m-d" }} · {{ row.method }} · {{ row.claim.fund }} · USD {{ row.amount }}</a></p>
+{% empty %}<p>확정 입금 없음</p>{% endfor %}</section>
+{% endif %}
+{% if perms.portal.view_receipt %}
+<section class="module"><h2>영수증 이력 · 최근 10건</h2>
+{% for row in documents %}
+<p>#{{ row.pk }} · {{ row.snapshot.year }} · USD {{ row.snapshot.total }} ·
+{% if row.void %}취소됨{% else %}<a href="{% url 'admin:portal_receipt_change' row.pk %}">문서 상세</a>{% endif %}</p>
+{% empty %}<p>발급 이력 없음</p>{% endfor %}</section>
+{% endif %}
+{% if perms.portal.view_consent %}
+<section class="module"><h2>동의 이력 · 최근 10건</h2>
+{% for row in consents %}
+<p><a href="{% url 'admin:portal_consent_change' row.pk %}">{{ row.recorded }} · {{ row.snapshot.event|default:"기존 기록" }}</a>
+· 소식 수신 {{ row.snapshot.news|yesno:"동의,거부,미기록" }} · 이름 공개 {{ row.snapshot.recognition|yesno:"동의,거부,미기록" }}</p>
+{% empty %}<p>동의 기록 없음</p>{% endfor %}</section>
+{% endif %}
+{% if perms.portal.view_volunteer %}
+<section class="module"><h2>봉사활동 · 최근 10건</h2>
+{% for row in participation %}
+<p>{{ row.event.starts|date:"Y-m-d" }} · {{ row.event }} · {{ row.minutes }}분</p>
+{% empty %}<p>활동 기록 없음</p>{% endfor %}</section>
+{% endif %}
+{% endblock %}

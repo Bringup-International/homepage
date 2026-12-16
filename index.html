@@ -61,7 +61,8 @@ A shared tomorrow.</h2><p data-i18n="joinText">There are many ways to care for t
 <section id="members"><div class="wrap section member-grid">
 <div><p class="eyebrow">BRINGUP US · STATION 6103</p>
 <h2 data-i18n="members"></h2>
-<div class="actions"><a hidden data-portal="/member-login" data-i18n="navMemberLogin">Member sign in</a><a hidden data-portal="/signup" data-i18n="navMemberSignup">Join</a></div>
+<div class="actions" id="member-actions"><a hidden data-portal="/member-login" data-i18n="navMemberLogin">Member sign in</a><a hidden data-portal="/signup" data-i18n="navMemberSignup">Join</a></div>
+<!-- signed-in-actions -->
 <h3 data-i18n="interests"></h3>
 <p id="empty" data-i18n="empty"></p>
 <ul id="saved" aria-live="polite"></ul>
@@ -497,6 +498,12 @@ function renderParticipation() {
 }
 function setLanguage(nextLanguage) {
   language = nextLanguage;
+  document.querySelectorAll('a[data-portal][href]').forEach(link => {
+    const url = new URL(link.href);
+    url.searchParams.set('lang', language);
+    link.href = url.href;
+  });
+  if (integrated) document.cookie = 'bringup_ui=' + language + '; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
   const index = language === 'ko' ? 1 : 0;
   document.documentElement.lang = language;
   document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = translations[element.dataset.i18n][index]; });
@@ -524,17 +531,33 @@ function setLanguage(nextLanguage) {
 document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
 document.querySelectorAll('[data-way]').forEach(button => button.addEventListener('click', () => { selectedWay = button.dataset.way; renderParticipation(); }));
 
-translations.navMemberLogin = ['Member sign in', '회원 로그인'];
+translations.navMemberLogin = ['Sign in', '로그인'];
+translations.navDashboard = ['My BRINGUP', '마이페이지'];
+translations.navStaff = ['Staff portal', '직원 관리실'];
+translations.navProfile = ['Profile', '내 정보'];
+translations.navLogout = ['Sign out', '로그아웃'];
 translations.navMemberSignup = ['Join', '회원가입'];
 const portalSetting = document.querySelector('meta[name="bringup-portal"]').content.trim();
-if (portalSetting) {
-  const portal = URL.canParse(portalSetting) ? new URL(portalSetting) : null;
-  if (portal && (portal.protocol === 'https:' || (portal.protocol === 'http:' && portal.hostname === '127.0.0.1'))) {
+const portal = portalSetting && URL.canParse(portalSetting) ? new URL(portalSetting) : null;
+const integrated = portal?.origin === location.origin;
+if (portal && (portal.protocol === 'https:' || (portal.protocol === 'http:' && ['127.0.0.1','localhost'].includes(portal.hostname)))) {
+    const actions = document.querySelector('#member-actions');
+    const signedIn = document.querySelector('#session-actions');
+    if (integrated) {
+      language = document.cookie.match(/(?:^|; *)bringup_ui=(ko|en)(?:;|$)/)?.[1] || language;
+      window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+    }
+    if (signedIn) actions.replaceChildren(signedIn.content.cloneNode(true));
+    const account = document.createElement('div');
+    account.className = 'account-nav';
+    account.append(...Array.from(actions.children, item => item.cloneNode(true)));
+    account.querySelector('[data-portal="/profile"]')?.remove();
+    actions.querySelector('form')?.remove();
+    document.querySelector('#navigation').append(account);
     document.querySelectorAll('[data-portal]').forEach(link => {
       link.href = new URL(link.dataset.portal, portal.origin).href;
       link.hidden = false;
     });
-  }
 }
 
 </script><script src="community.js"></script></body></html>
