@@ -1,1 +1,11 @@
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.bringupus.org/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://www.bringupus.org/</loc></url>
+<url><loc>https://www.bringupus.org/about.html</loc></url>
+<url><loc>https://www.bringupus.org/about-ko.html</loc></url>
+<url><loc>https://www.bringupus.org/programs.html</loc></url>
+<url><loc>https://www.bringupus.org/programs-ko.html</loc></url>
+<url><loc>https://www.bringupus.org/give.html</loc></url>
+<url><loc>https://www.bringupus.org/give-ko.html</loc></url>
+<url><loc>https://www.bringupus.org/privacy.html</loc></url>
+<url><loc>https://www.bringupus.org/privacy-ko.html</loc></url>
+</urlset>

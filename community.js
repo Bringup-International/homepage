@@ -77,6 +77,13 @@ document.querySelector('#inquiry').onsubmit = event => {
   event.preventDefault();
   const subject = 'BRINGUP · ' + topic.selectedOptions[0].textContent;
   const body = document.querySelector('#message').value.trim();
+  const status = document.querySelector('#sent');
+  if (!body) {
+    status.textContent = t('requiredText');
+    document.querySelector('#message').focus();
+    return;
+  }
+  status.textContent = t('draftReady');
   location.href = 'mailto:contact@bringupus.org?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 };
 setLanguage(language);

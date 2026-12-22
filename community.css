@@ -1,7 +1,7 @@
 #menu {display:none}
-.zelle-info {margin:16px 0;padding:16px;background:white;border-left:4px solid var(--teal);color:var(--navy)}
-.zelle-info p {margin-bottom:0}
-.zelle-info strong {display:block;margin-top:6px;font-size:18px;overflow-wrap:anywhere;user-select:all}
+.giving-info {margin:16px 0;padding:16px;background:white;border-left:4px solid var(--teal);color:var(--navy)}
+.giving-info p {margin-bottom:0}
+.giving-info strong {display:block;margin-top:6px;font-size:18px;overflow-wrap:anywhere;user-select:all}
 header nav {gap:16px}
 header nav a {white-space:nowrap}
 .account-nav {display:flex;gap:10px;align-items:center;border-left:1px solid #bdd1d4;padding-left:12px}
@@ -50,3 +50,12 @@ header nav a {white-space:nowrap}
 }
 #email {width:100%;padding:12px;font:inherit;border:1px solid #72909b;border-radius:5px;margin:5px 0 16px}
 #donate {scroll-margin-top:12px}
+.official{display:grid;gap:5px;margin-bottom:22px;color:#fff;font-size:14px;line-height:1.5}
+.hero .official a{color:#f3d278;font-weight:700;text-underline-offset:4px}
+.identity{line-height:1.75;margin:18px 0}
+.section-intro .text-link{display:inline-block;margin-top:12px}
+#member-actions .button{color:white;background:#133e52}
+#inquiry>.text-link{display:inline-block;margin-bottom:16px}
+:focus-visible{outline:3px solid #ca6328;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
+.brand-suffix{color:#545e66} .footer-bottom{font-size:14px} .footer-links a{padding:6px 0} .footer-links{gap:10px 20px} #sent{overflow-wrap:anywhere}
