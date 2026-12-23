@@ -59,3 +59,28 @@ header nav a {white-space:nowrap}
 :focus-visible{outline:3px solid #ca6328;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
 .brand-suffix{color:#545e66} .footer-bottom{font-size:14px} .footer-links a{padding:6px 0} .footer-links{gap:10px 20px} #sent{overflow-wrap:anywhere}
+
+body[data-section] .wrap{max-width:1520px;padding-inline:clamp(22px,5vw,80px)}
+body[data-section] nav a[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+body[data-section] .page-title{font:500 clamp(38px,4.6vw,72px)/1.1 Georgia,'Malgun Gothic',serif;letter-spacing:-.04em;margin:0 0 32px;text-wrap:balance}
+body[data-section] .section{padding-block:clamp(54px,7vw,110px)}
+@media(min-width:1100px){
+ body[data-section=index] .hero>.wrap{min-height:74vh}
+ body[data-section] .member-grid{gap:7%}
+ body[data-section] .team,body[data-section] .mission{gap:7%}
+}
+@media(max-width:700px){body[data-section] .header-inner{padding-inline:4%}}
+
+body[data-section=mission] #mission{grid-template-columns:1.1fr 1fr;align-items:center;gap:6%}
+.mission-frame{margin:0;position:relative}
+.mission-frame img,.work-frame img{display:block;width:100%;height:100%;object-fit:cover}
+.mission-frame img{aspect-ratio:1.42;height:auto;border-radius:3px 52px 3px 3px}
+.mission-frame figcaption{position:absolute;bottom:0;left:0;background:var(--navy);color:white;padding:12px 24px;font-weight:650;font-size:13px;letter-spacing:.13em}
+body[data-section=work] #work>.section{padding-top:clamp(36px,4vw,66px)}
+#work .section-intro>div{display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:16px}
+#work .page-title{margin:0}
+#work .program{padding:0 clamp(20px,2vw,32px) 32px;overflow:hidden;min-width:0}
+.work-frame{position:relative;margin:0 clamp(-32px,-2vw,-20px) 26px;aspect-ratio:1.85}
+.work-frame img{position:absolute;inset:0;object-position:50% 40%}
+.work-frame span{position:absolute;left:0;bottom:0;background:white;color:var(--navy);padding:8px 18px 0;font:italic 26px Georgia,serif}
+@media(max-width:850px){body[data-section=mission] #mission{grid-template-columns:1fr;gap:26px}}

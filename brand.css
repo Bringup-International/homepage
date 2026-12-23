@@ -1,0 +1,32 @@
+
+a.single-brand{display:grid;grid-template-columns:22% 1fr;gap:0 3%;width:245px;max-width:100%;align-items:center;container-type:inline-size;line-height:1;text-decoration:none;color:#4e5961}
+.single-brand .station-mark{grid-row:1/3;aspect-ratio:1;background:url(logo.png) left center/auto 100% no-repeat}
+.single-brand .station-name{font-family:Arial,sans-serif;display:grid;gap:1.4cqi;font-size:5.2cqi;font-weight:700;letter-spacing:.66cqi}
+.single-brand strong{font:900 13cqi/.9 'Arial Black',Arial,sans-serif;color:#00abe2;letter-spacing:.3cqi}
+.single-brand .station-ko{display:none;font:800 6.4cqi/1 'Malgun Gothic',sans-serif;align-items:center;gap:2cqi;white-space:nowrap}
+.single-brand .station-ko span{font-size:0;width:60cqi;aspect-ratio:1675/241;background:url(logo.png) right top/122.27% auto no-repeat}
+html[lang^=ko] .single-brand .station-name{display:none}
+html[lang^=ko] .single-brand .station-ko{display:flex}
+.single-brand .brand-subtitle{grid-column:2;padding:0;letter-spacing:.4cqi;font:700 4.6cqi/1.3 Arial,sans-serif;margin-top:1.6cqi;color:inherit}
+.single-brand sup{vertical-align:super;line-height:0}
+footer .single-brand{color:inherit}
+@media(max-width:700px){header>div>a.single-brand{width:min(56vw,225px)}}
+
+header #menu{order:3;flex:0 0 44px;margin-left:10px;cursor:pointer}
+header #navigation{margin-left:auto}
+@media(max-width:1350px){
+ header #navigation{left:auto;right:0;width:min(100%,420px);padding:14px 24px 22px}
+}
+.guide-head{position:relative;z-index:5;display:flex;align-items:center;gap:20px;padding:16px 0}
+.guide-head .switch{margin-left:auto;white-space:nowrap}
+.guide-head nav{padding:0;border:none;justify-content:flex-end;gap:20px}
+.guide-head #menu{display:none}
+@media(min-width:1351px){.guide-head .switch{order:2;margin-left:12px}}
+@media(max-width:1350px){
+ .guide-head{gap:6px}
+ .guide-head .single-brand{width:min(48%,225px)}
+ .guide-head #menu{display:block;border:0;background:#133e52;color:white;border-radius:5px;height:44px;font-size:20px}
+ .guide-head #navigation{display:none;position:absolute;top:100%;background:#fffdf9;box-shadow:0 16px 20px #133e521a;max-height:70vh;overflow:auto;gap:0}
+ .guide-head #menu[aria-expanded=true]+nav{display:grid;grid-template-columns:1fr}
+ .guide-head nav a{padding:10px;font-size:16px}
+}
