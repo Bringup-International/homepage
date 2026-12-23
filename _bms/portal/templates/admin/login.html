@@ -1,9 +1,0 @@
-{% extends "admin/login.html" %}
-{% block content %}
-{% if workspace_login %}
-<form method="post" action="/workspace/start">{% csrf_token %}
-<p>BRINGUP · 직원 전용 / Staff only</p>
-<input type="submit" value="Google Workspace 로그인">
-</form>
-{% else %}{{ block.super }}{% endif %}
-{% endblock %}

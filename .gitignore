@@ -3,8 +3,14 @@ __pycache__/
 .env
 .venv/
 .bms/
-_bms/staticfiles/
+/_bms/
 client_secret*.json
 *-credentials.json
 .env.*
+verified-staff.json
+*-client.json
 
+*.dpapi
+.firebase/
+firebase-debug*.log
+bms-v2/**/node_modules/
