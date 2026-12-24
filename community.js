@@ -105,6 +105,7 @@ const translations = {
     "Open email draft ↗",
     "메일 초안 열기 ↗"
   ],
+  "navHome": ["Home", "홈"],
   "navMission": [
     "Our Mission",
     "우리의 미션"
@@ -444,7 +445,7 @@ function setLanguage(nextLanguage) {
   document.querySelector('nav').setAttribute('aria-label', language === 'ko' ? '주 메뉴' : 'Main navigation');
   document.querySelector('.languages').setAttribute('aria-label', language === 'ko' ? '언어 선택' : 'Language');
   const active=document.querySelector('nav [aria-current=page]');
-  if(active) document.title=active.textContent+' | BRINGUP INTERNATIONAL';
+  if(active && active.dataset.i18n!=='navHome') document.title=active.textContent+' | BRINGUP INTERNATIONAL';
   for(const link of document.querySelectorAll('[data-route]')){
     const dest=new URL(link.dataset.route,location.href);
     dest.searchParams.set('lang',language);

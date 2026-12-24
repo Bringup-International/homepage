@@ -30,3 +30,7 @@ header #navigation{margin-left:auto}
  .guide-head #menu[aria-expanded=true]+nav{display:grid;grid-template-columns:1fr}
  .guide-head nav a{padding:10px;font-size:16px}
 }
+.guide-head .languages{display:flex;order:2;gap:4px;margin-left:12px}
+.guide-head .languages a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;font-size:12px;padding:7px;color:#536773;text-decoration:none}
+.guide-head .languages a[aria-current]{color:#133e52;box-shadow:inset 0 -2px #147971;font-weight:700}
+@media(max-width:1350px){.guide-head .languages{margin-left:auto}.guide-head .languages a[aria-current]{display:none}}
