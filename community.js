@@ -5,7 +5,15 @@ if(Object.hasOwn(legacyRoutes,legacy)&&!document.getElementById(legacy)){
 }
 
 const translations = {
-  draftReady:["Send the draft in your email app. If it did not open, write to contact@bringupus.org.","이메일 앱에서 전송해 주세요. 앱이 열리지 않으면 contact@bringupus.org로 직접 보내 주세요."],
+  visitorName:["Name","이름"],
+  replyAddress:["Email for replies","답장받을 이메일"],
+  generalInquiry:["General inquiry","일반 문의"],
+  givingInquiry:["Giving and receipts","기부 및 영수증"],
+  sendingInquiry:["Submitting…","접수 중…"],
+  acceptedInquiry:["Thank you. Your message is queued for our team. We’ll reply by email.","문의가 접수되었습니다. 담당자가 이메일로 답변드립니다."],
+  badInquiry:["Check your name, email address and message (up to 450 characters).","이름, 이메일 주소와 문의 내용(450자 이내)을 확인해 주세요."],
+  limitInquiry:["Too many requests. Try again later or call (360) 305-2313.","접수 한도를 초과했습니다. 잠시 후 다시 시도하거나 (360) 305-2313으로 전화해 주세요."],
+  failedInquiry:["We couldn’t confirm receipt. Retry or contact contact@bringupus.org.","접수 결과를 확인할 수 없습니다. 다시 시도하거나 contact@bringupus.org로 연락해 주세요."],
   requiredText:["Please enter a message.","문의 내용을 입력해 주세요."],
   nonprofit:["Washington nonprofit","워싱턴주 비영리법인"],
   official:["Official website of BRINGUP INTERNATIONAL","BRINGUP INTERNATIONAL 공식 홈페이지"],
@@ -97,14 +105,8 @@ const translations = {
     "Message",
     "문의 내용"
   ],
-  "notice": [
-    "Send the draft in your email app. If it does not open, email us directly. Omit passwords and payment details.",
-    "메일 앱에서 초안을 확인한 뒤 직접 보내 주세요. 앱이 열리지 않으면 아래 주소로 연락해 주세요. 비밀번호와 결제 정보는 입력하지 마세요."
-  ],
-  "compose": [
-    "Open email draft ↗",
-    "메일 초안 열기 ↗"
-  ],
+  "notice": ["Your message goes to BRINGUP. Do not include passwords, verification codes or payment information.","브링업 담당자에게 전달됩니다. 비밀번호, 인증번호, 결제 정보는 입력하지 마세요."],
+  "compose": ["Send message","문의 보내기"],
   "navHome": ["Home", "홈"],
   "navMission": [
     "Our Mission",
@@ -569,47 +571,23 @@ const ask=document.querySelector('#inquire');
 if(ask) ask.onclick=()=>{ask.href='members.html?lang='+language+'&topic='+selectedWay+'#inquiry'};
 const requestedTopic=new URLSearchParams(location.search).get('topic');
 if(topic && [...topic.options].some(o=>o.value===requestedTopic)) topic.value=requestedTopic;
-if(topic)
-document.querySelector('#inquiry').onsubmit = event => {
-  event.preventDefault();
-  const subject = 'BRINGUP · ' + topic.selectedOptions[0].textContent;
-  const body = document.querySelector('#message').value.trim();
-  const status = document.querySelector('#sent');
-  if (!body) {
-    status.textContent = t('requiredText');
-    document.querySelector('#message').focus();
-    return;
-  }
-  status.textContent = t('draftReady');
-  location.href = 'mailto:contact@bringupus.org?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-};
+if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
+  event.preventDefault()
+  const form=event.currentTarget, button=form.querySelector('button'), status=form.querySelector('#sent')
+  if(button.disabled)return
+  const value=id=>form.querySelector('#'+id).value.trim()
+  const data={name:value('visitorName'),email:value('email'),message:value('message'),website:value('website'),topic:topic.value,lang:language}
+  if(!data.name||!data.message){status.textContent=t('badInquiry');return}
+  button.disabled=true
+  status.textContent=t('sendingInquiry')
+  try{
+    const response=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)})
+    if(response.status===202&&(await response.json()).accepted===true){
+      status.textContent=t('acceptedInquiry')
+      form.reset()
+    }else status.textContent=t(response.status===429?'limitInquiry':response.status===400?'badInquiry':'failedInquiry')
+  }catch{status.textContent=t('failedInquiry')}
+  finally{button.disabled=false}
+}
 setLanguage(language);
 document.querySelectorAll('a[href="#donate"]').forEach(a => a.onclick = () => document.querySelector('#donate').open = true);
-if (integrated && topic) {
-  translations.compose = ['Send message','문의 보내기'];
-  translations.notice = ['Do not include sensitive information.','민감한 정보는 입력하지 마세요.'];
-  document.querySelector('#reply').hidden = false;
-  const email = document.querySelector('#email');
-  email.required = true;
-  setLanguage(language);
-  document.querySelector('#inquiry').onsubmit = async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const button = form.querySelector('button');
-    const status = document.querySelector('#sent');
-    button.disabled = true;
-    status.textContent = '…';
-    try {
-      const response = await fetch('/contact', {
-        method:'POST',
-        headers:{'X-CSRFToken':document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || ''},
-        body:new URLSearchParams({topic:topic.value,email:email.value,message:document.querySelector('#message').value})
-      });
-      if (!response.ok) throw Error();
-      status.textContent = (await response.json()).preview ? 'Local preview · 테스트 저장 완료 (미발송)' : 'Sent · 전송 완료';
-      form.reset();
-    } catch {
-      status.textContent = 'Could not send · 전송 실패. contact@bringupus.org';
-    } finally { button.disabled = false; }
-  };
-}
