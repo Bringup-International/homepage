@@ -5,6 +5,9 @@ if(Object.hasOwn(legacyRoutes,legacy)&&!document.getElementById(legacy)){
 }
 
 const translations = {
+  copyContact:['Copy email address','이메일 주소 복사'],
+  addressCopied:['Email address copied. Send your message in your email app.','이메일 주소를 복사했습니다. 이메일 앱에서 문의를 보내 주세요.'],
+  copyManually:['Select and copy contact@bringupus.org manually.','contact@bringupus.org를 직접 선택해 복사해 주세요.'],
   draftReady:["Send the draft in your email app. If it did not open, write to contact@bringupus.org.","이메일 앱에서 전송해 주세요. 앱이 열리지 않으면 contact@bringupus.org로 직접 보내 주세요."],
   requiredText:["Please enter a message.","문의 내용을 입력해 주세요."],
   nonprofit:["Washington nonprofit","워싱턴주 비영리법인"],
@@ -566,6 +569,16 @@ document.querySelectorAll('[data-save]').forEach(button => {
 const topic = document.querySelector('#topic');
 const ask=document.querySelector('#inquire');
 if(ask) ask.onclick=()=>{ask.href='members.html?lang='+language+'&topic='+selectedWay+'#inquiry'};
+const copyContact = document.querySelector('#copy-contact');
+if(copyContact) copyContact.onclick = async () => {
+  const status = document.querySelector('#sent');
+  try {
+    await navigator.clipboard.writeText(document.querySelector('#contact-address').textContent);
+    status.textContent = t('addressCopied');
+  } catch {
+    status.textContent = t('copyManually');
+  }
+};
 const requestedTopic=new URLSearchParams(location.search).get('topic');
 if(topic && [...topic.options].some(o=>o.value===requestedTopic)) topic.value=requestedTopic;
 if(topic)
@@ -584,31 +597,3 @@ document.querySelector('#inquiry').onsubmit = event => {
 };
 setLanguage(language);
 document.querySelectorAll('a[href="#donate"]').forEach(a => a.onclick = () => document.querySelector('#donate').open = true);
-if (integrated && topic) {
-  translations.compose = ['Send message','문의 보내기'];
-  translations.notice = ['Do not include sensitive information.','민감한 정보는 입력하지 마세요.'];
-  document.querySelector('#reply').hidden = false;
-  const email = document.querySelector('#email');
-  email.required = true;
-  setLanguage(language);
-  document.querySelector('#inquiry').onsubmit = async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const button = form.querySelector('button');
-    const status = document.querySelector('#sent');
-    button.disabled = true;
-    status.textContent = '…';
-    try {
-      const response = await fetch('/contact', {
-        method:'POST',
-        headers:{'X-CSRFToken':document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || ''},
-        body:new URLSearchParams({topic:topic.value,email:email.value,message:document.querySelector('#message').value})
-      });
-      if (!response.ok) throw Error();
-      status.textContent = (await response.json()).preview ? 'Local preview · 테스트 저장 완료 (미발송)' : 'Sent · 전송 완료';
-      form.reset();
-    } catch {
-      status.textContent = 'Could not send · 전송 실패. contact@bringupus.org';
-    } finally { button.disabled = false; }
-  };
-}
