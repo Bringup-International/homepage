@@ -491,6 +491,13 @@ if (document.querySelector("#member-actions") && portal && (portal.protocol === 
 
 
 const menu = document.querySelector('#menu');
+const navigation = document.querySelector('#navigation');
+document.addEventListener('focusin', event => {
+  if (menu.getAttribute('aria-expanded') === 'true' &&
+      !menu.contains(event.target) && !navigation.contains(event.target)) {
+    toggleMenu(false);
+  }
+});
 function toggleMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
   menu.textContent = open ? '×' : '☰';
