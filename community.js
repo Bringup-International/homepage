@@ -582,7 +582,9 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
   status.textContent=t('sendingInquiry')
   try{
     const response=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)})
-    if(response.status===202&&(await response.json()).accepted===true){
+    const receipt=response.status===202?await response.json():null
+    if(receipt?.accepted===true){
+      if(receipt.created===true)window.bringupMetrics?.send('generate_lead')
       status.textContent=t('acceptedInquiry')
       form.reset()
     }else status.textContent=t(response.status===429?'limitInquiry':response.status===400?'badInquiry':'failedInquiry')

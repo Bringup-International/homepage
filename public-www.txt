@@ -30,3 +30,5 @@ students-at-work.jpg
 symbol.png
 team.html
 work.html
+analytics.js
+measurement.html

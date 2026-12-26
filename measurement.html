@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>BRINGUP</title>
+<script>
+let initialized=false
+window.addEventListener('message',({origin,source,data})=>{
+ if(parent===window||parent!==source||origin!==location.origin||!data||location.search||location.hash)return
+ const {id,name,path,ads}=data
+ if(id!=='G-H9NMH7QR07'||!document.cookie.split('; ').includes('bu_metrics_v1='+(ads?'ads':'yes')))return
+ const portal=location.origin==='https://member.bringupus.org'
+ if(portal){
+   if(path!=='/'||!['sign_up','volunteer_apply','event_register','donation_start'].includes(name))return
+ }else if(!['https://bringupus.org','https://www.bringupus.org'].includes(origin)||
+   !/^\/(?:index|about(?:-ko)?|give(?:-ko)?|join|members|mission|privacy(?:-ko)?|programs(?:-ko)?|team|work)?(?:\.html)?$/.test(path)||
+   !['page_view','generate_lead','portal_entry'].includes(name))return
+ window.dataLayer=window.dataLayer||[]
+ function tag(){window.dataLayer.push(arguments)}
+ const page={page_location:origin+path,page_title:'BRINGUP',page_referrer:''}
+ if(!initialized){
+   initialized=true
+   tag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})
+   tag('consent','update',{analytics_storage:'granted',ad_storage:ads?'granted':'denied'})
+   tag('js',new Date())
+   tag('config',id,{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false})
+   const script=document.createElement('script')
+   script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+id
+   document.head.append(script)
+ }
+ tag('event',name,{...page,send_to:id})
+})
+</script></html>
