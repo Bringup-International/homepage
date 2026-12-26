@@ -17,11 +17,11 @@ const translations = {
   requiredText:["Please enter a message.","문의 내용을 입력해 주세요."],
   nonprofit:["Washington nonprofit","워싱턴주 비영리법인"],
   official:["Official website of BRINGUP INTERNATIONAL","BRINGUP INTERNATIONAL 공식 홈페이지"],
-  identity:["BRINGUP INTERNATIONAL (BRINGUP US) is a Washington nonprofit corporation recognized under Section 501(c)(3). We operate bringupus.org as our official website. D² STATION 6103 connects our local mentoring, arts and service activities.","BRINGUP INTERNATIONAL(브링업 인터내셔널 미주, BRINGUP US)은 미국 워싱턴주 비영리법인이며 IRS 501(c)(3) 면세단체입니다. bringupus.org는 우리 단체가 운영하는 공식 홈페이지입니다. D² STATION 6103에서 지역 멘토링과 예술 활동, 봉사를 연결합니다."],
+  identity:["BRINGUP INTERNATIONAL (BRINGUP US) is a Washington nonprofit corporation recognized under Section 501(c)(3). We operate bringupus.org as our official website. STATION 6103 connects our local mentoring, arts and service activities.","BRINGUP INTERNATIONAL(브링업 인터내셔널 미주, BRINGUP US)은 미국 워싱턴주 비영리법인이며 IRS 501(c)(3) 면세단체입니다. bringupus.org는 우리 단체가 운영하는 공식 홈페이지입니다. STATION 6103에서 지역 멘토링과 예술 활동, 봉사를 연결합니다."],
   aboutLink:["Organization and contact details","단체 정보와 연락처"],
   termsLink:["Terms","이용조건"],
   privacyLink:["Privacy","개인정보 안내"],
-  programLink:["Explore D² STATION 6103 and our programs","D² STATION 6103과 세 가지 사업 살펴보기"],
+  programLink:["Explore STATION 6103 and our programs","STATION 6103과 세 가지 사업 살펴보기"],
   portalInfo:["Use the secure member portal to manage your profile, report a gift or download an available receipt.","회원 포털에서 내 정보 관리, 후원 내역 신고, 발급된 영수증 다운로드를 할 수 있습니다."],
   giveLink:["Giving instructions and receipts","후원 방법과 영수증 안내"],
   donate:["Giving","후원 안내"],
@@ -70,12 +70,12 @@ const translations = {
     "저장 공간을 사용할 수 없어 현재 페이지에서만 유지됩니다."
   ],
   "stationQuestion": [
-    "What happens at Station 6103?",
-    "스테이션 6103은 어떤 곳인가요?"
+    "What happens at STATION 6103?",
+    "STATION 6103은 어떤 곳인가요?"
   ],
   "stationInfo": [
-    "At Station 6103, generations learn from each other through mentoring and shared experiences. D²+ activities include creative arts and exploring Seattle together.",
-    "스테이션 6103에서는 세대를 넘어 서로의 경험을 나누고 멘토링으로 함께 배웁니다. D²+ 활동에는 창작 예술과 시애틀 지역 탐방이 있습니다."
+    "At STATION 6103, generations learn from each other through mentoring and shared experiences. STATION 6103 activities include creative arts and exploring Seattle together.",
+    "STATION 6103에서는 세대를 넘어 서로의 경험을 나누고 멘토링으로 함께 배웁니다. STATION 6103 활동에는 창작 예술과 시애틀 지역 탐방이 있습니다."
   ],
   "giving": [
     "How can I support a program?",
@@ -218,7 +218,7 @@ const translations = {
   ],
   "joinTitle": [
     "Your time. Your talents.\nA shared tomorrow.",
-    "스테이션 6103 D²+에서\n함께하는 내일을 만듭니다."
+    "STATION 6103에서\n함께하는 내일을 만듭니다."
   ],
   "volunteer": [
     "Share your time and skills",
@@ -229,8 +229,8 @@ const translations = {
     "협력과 후원"
   ],
   "volunteerDetail": [
-    "At D²+, we share our time and talents to nurture spiritual well-being, make space for creative expression, and help people explore their community and find support.",
-    "디스퀘어 플러스(D²+)는 영성을 돌보고, 예술로 마음을 표현하며, 배움의 현장과 지역사회를 만나는 자리입니다. 시간과 재능을 나누며 서로의 성장을 응원합니다."
+    "At STATION 6103, we share our time and talents to nurture spiritual well-being, make space for creative expression, and help people explore their community and find support.",
+    "STATION 6103은 영성을 돌보고, 예술로 마음을 표현하며, 배움의 현장과 지역사회를 만나는 자리입니다. 시간과 재능을 나누며 서로의 성장을 응원합니다."
   ],
   "partnerDetail": [
     "We welcome individuals, groups and institutions who share our vision. Contact us to discuss a partnership.",
@@ -265,20 +265,20 @@ const translations = {
     "교육과 멘토링, 훈련을 통해 다음 세대가 자신의 강점을 발견하고 키울 수 있도록 돕습니다."
   ],
   "greeting": [
-    "Welcome to Bringup International Station 6103. I’m glad you’re here.",
-    "브링업 인터내셔널 스테이션 6103의 여정에 함께해 주시는 여러분, 반갑습니다."
+    "Welcome to Bringup International STATION 6103. I’m glad you’re here.",
+    "브링업 인터내셔널 STATION 6103의 여정에 함께해 주시는 여러분, 반갑습니다."
   ],
   "letterCare": [
-    "I believe that when someone takes the time to listen and share what they’ve learned, a young person can begin to see possibilities they hadn’t seen before. That’s the kind of relationship we hope to make room for at Station 6103, through learning, mentorship, and experiences we share across generations and cultures.",
-    "누군가 시간을 내어 내 이야기를 들어주고 자신이 배운 것을 나눠줄 때, 한 사람은 미처 보지 못했던 가능성을 발견하기도 합니다. 스테이션 6103은 배움과 멘토링, 세대와 문화를 넘어 함께하는 경험을 통해 그런 만남이 이어지는 곳이기를 바랍니다."
+    "I believe that when someone takes the time to listen and share what they’ve learned, a young person can begin to see possibilities they hadn’t seen before. That’s the kind of relationship we hope to make room for at STATION 6103, through learning, mentorship, and experiences we share across generations and cultures.",
+    "누군가 시간을 내어 내 이야기를 들어주고 자신이 배운 것을 나눠줄 때, 한 사람은 미처 보지 못했던 가능성을 발견하기도 합니다. STATION 6103은 배움과 멘토링, 세대와 문화를 넘어 함께하는 경험을 통해 그런 만남이 이어지는 곳이기를 바랍니다."
   ],
   "letterInvitation": [
     "There are many ways to begin. You might share a meal with a neighbor, teach a skill you’ve practiced for years, or make time to listen to a young person. Whatever you bring, I hope we’ll learn from one another and keep showing up for our neighbors and the next generation. Thank you for considering how you might join us.",
     "이웃과 한 끼를 나누는 일, 익숙한 기술을 누군가에게 가르쳐 주는 일, 청년의 이야기를 귀 기울여 듣는 일에서 시작할 수 있습니다. 각자의 자리에서 내어주신 시간과 마음으로 서로에게 배우고, 우리 이웃과 다음 세대 곁에 꾸준히 함께하고 싶습니다. 어떤 마음으로 함께할 수 있을지 생각해 주셔서 고맙습니다."
   ],
   "portraitCaption": [
-    "Hyeyoung Lee · BRINGUP INTERNATIONAL Station 6103",
-    "이혜영 · 브링업 인터내셔널 스테이션 6103"
+    "Hyeyoung Lee · BRINGUP INTERNATIONAL STATION 6103",
+    "이혜영 · 브링업 인터내셔널 STATION 6103"
   ],
   "portraitAlt": [
     "Hyeyoung Lee",
@@ -363,8 +363,8 @@ const translations = {
     "Equip 7 훈련"
   ],
   "developDSquare": [
-    "D Square Plus (D²+)",
-    "디스퀘어 플러스 (D²+)"
+    "STATION 6103",
+    "STATION 6103"
   ],
   "contactAddress": [
     "Business address",
@@ -379,8 +379,8 @@ const translations = {
     "이메일"
   ],
   "stationName": [
-    "BRINGUP INTERNATIONAL Station 6103",
-    "브링업 인터내셔널 스테이션 6103"
+    "BRINGUP INTERNATIONAL STATION 6103",
+    "브링업 인터내셔널 STATION 6103"
   ]
 };
 let language = 'en';
@@ -429,17 +429,6 @@ function setLanguage(nextLanguage) {
   const index = language === 'ko' ? 1 : 0;
   document.documentElement.lang = language;
   document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = translations[element.dataset.i18n][index]; });
-  if (language === 'ko') {
-    const title = document.querySelector('[data-i18n=joinTitle]');
-    const [before, after] = translations.joinTitle[index].split('D²+');
-    const formula = document.createElement('span');
-    formula.className = 'station-formula';
-    formula.setAttribute('aria-label', '디스퀘어플러스');
-    const exponent = document.createElement('sup');
-    exponent.textContent = '2';
-    formula.append('D', exponent, '+');
-    title?.replaceChildren(before, formula, after);
-  }
   document.querySelectorAll('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
   document.querySelectorAll('[data-alt]').forEach(element => { element.alt = translations[element.dataset.alt][index]; });
   document.title = language === 'ko' ? 'BRINGUP INTERNATIONAL | 세대를 잇고 소망을 세웁니다' : 'BRINGUP INTERNATIONAL | Connecting Generations';
