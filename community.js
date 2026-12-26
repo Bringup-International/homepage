@@ -416,7 +416,6 @@ function setLanguage(nextLanguage) {
     current.searchParams.set('lang', language);
     history.replaceState(null, '', current);
   }
-  if(document.querySelector('#sent')) document.querySelector('#sent').textContent = '';
   document.querySelectorAll('[data-page]').forEach(link => {
     link.href = link.dataset.page + (language === 'ko' ? '-ko' : '') + '.html' + (link.dataset.fragment || '');
   });
@@ -564,20 +563,24 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
   event.preventDefault()
   const form=event.currentTarget, button=form.querySelector('button'), status=form.querySelector('#sent')
   if(button.disabled)return
+  const showStatus=key=>{
+    status.dataset.i18n=key
+    status.textContent=t(key)
+  }
   const value=id=>form.querySelector('#'+id).value.trim()
   const data={name:value('visitorName'),email:value('email'),message:value('message'),website:value('website'),topic:topic.value,lang:language}
-  if(!data.name||!data.message){status.textContent=t('badInquiry');return}
+  if(!data.name||!data.message){showStatus('badInquiry');return}
   button.disabled=true
-  status.textContent=t('sendingInquiry')
+  showStatus('sendingInquiry')
   try{
     const response=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)})
     const receipt=response.status===202?await response.json():null
     if(receipt?.accepted===true){
       if(receipt.created===true)window.bringupMetrics?.send('generate_lead')
-      status.textContent=t('acceptedInquiry')
+      showStatus('acceptedInquiry')
       form.reset()
-    }else status.textContent=t(response.status===429?'limitInquiry':response.status===400?'badInquiry':'failedInquiry')
-  }catch{status.textContent=t('failedInquiry')}
+    }else showStatus(response.status===429?'limitInquiry':response.status===400?'badInquiry':'failedInquiry')
+  }catch{showStatus('failedInquiry')}
   finally{button.disabled=false}
 }
 setLanguage(language);
