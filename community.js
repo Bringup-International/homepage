@@ -576,9 +576,14 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
     const response=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)})
     const receipt=response.status===202?await response.json():null
     if(receipt?.accepted===true){
-      if(receipt.created===true)window.bringupMetrics?.send('generate_lead')
       showStatus('acceptedInquiry')
       form.reset()
+      // Optional analytics must never turn an accepted inquiry into a retry.
+      if(receipt.created===true){
+        try {
+          Promise.resolve(window.bringupMetrics?.send?.('generate_lead')).catch(()=>{})
+        } catch {}
+      }
     }else showStatus(response.status===429?'limitInquiry':response.status===400?'badInquiry':'failedInquiry')
   }catch{showStatus('failedInquiry')}
   finally{button.disabled=false}
