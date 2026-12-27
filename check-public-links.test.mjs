@@ -1,6 +1,27 @@
 import {test} from 'node:test'
+import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {inspectLinks} from './check-public-links.mjs'
+
+test('contact form and bilingual disclosures cover the same inquiry fields',()=>{
+  const read=name=>readFileSync(new URL(name,import.meta.url),'utf8')
+  const page=read('members.html')
+  const form=page.match(/<form\b[^>]*id="inquiry"[^>]*>[\s\S]*?<\/form>/)?.[0] ?? ''
+  assert.match(form,/^<form\b[^>]*method="post"/i)
+  assert.match(form,/^<form\b[^>]*action="\/contact"/)
+  assert.match(page,/data-page="privacy"[^>]*href="privacy\.html"/)
+  const fields=[...form.matchAll(/<(?:input|select|textarea)\b([^>]*)>/gi)]
+    .filter(([,attrs])=>! /\bhidden\b/i.test(attrs))
+    .map(([,attrs])=>attrs.match(/\bid="([^"]+)"/)?.[1])
+  assert.deepEqual(fields.sort(),['email','message','topic','visitorName'])
+  for(const [file,terms] of [
+    ['privacy.html',['name','email','topic','language','message','hashes','separately']],
+    ['privacy-ko.html',['이름','이메일','주제','언어','내용','해시값','별도로']]
+  ]){
+    const paragraph=read(file).split('</p>').find(p=>p.includes('Firebase')) ?? ''
+    for(const term of terms) assert.ok(paragraph.includes(term),file+' missing '+term)
+  }
+})
 
 const inspect=(html,css='',map='')=>{
   const files={'index.html':html,'members.html':'<form id="inquiry"></form>','brand.css':css,'sitemap.xml':map}
