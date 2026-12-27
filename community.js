@@ -10,6 +10,7 @@ const translations = {
   generalInquiry:["General inquiry","일반 문의"],
   givingInquiry:["Giving and receipts","기부 및 영수증"],
   sendingInquiry:["Submitting…","접수 중…"],
+  acceptedEarlierInquiry:["Your original message was received. Your latest edits haven’t been sent.","처음 보낸 문의는 접수되었습니다. 전송 중 수정한 내용은 아직 보내지 않았습니다."],
   acceptedInquiry:["Thank you. Your message is queued for our team. We’ll reply by email.","문의가 접수되었습니다. 담당자가 이메일로 답변드립니다."],
   badInquiry:["Check your name, email address and message (up to 450 characters).","이름, 이메일 주소와 문의 내용(450자 이내)을 확인해 주세요."],
   limitInquiry:["Too many requests. Try again later or call (360) 305-2313.","접수 한도를 초과했습니다. 잠시 후 다시 시도하거나 (360) 305-2313으로 전화해 주세요."],
@@ -568,7 +569,8 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
     status.textContent=t(key)
   }
   const value=id=>form.querySelector('#'+id).value.trim()
-  const data={name:value('visitorName'),email:value('email'),message:value('message'),website:value('website'),topic:topic.value,lang:language}
+  const fields=()=>({name:value('visitorName'),email:value('email'),message:value('message'),website:value('website'),topic:topic.value})
+  const data={...fields(),lang:language}
   if(!data.name||!data.message){showStatus('badInquiry');return}
   button.disabled=true
   showStatus('sendingInquiry')
@@ -576,8 +578,9 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
     const response=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)})
     const receipt=response.status===202?await response.json():null
     if(receipt?.accepted===true){
-      showStatus('acceptedInquiry')
-      form.reset()
+      const changed=Object.entries(fields()).some(([key,current])=>current!==data[key])
+      showStatus(changed?'acceptedEarlierInquiry':'acceptedInquiry')
+      if(!changed)form.reset()
       // Optional analytics must never turn an accepted inquiry into a retry.
       if(receipt.created===true){
         try {
