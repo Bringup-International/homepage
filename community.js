@@ -2,7 +2,12 @@ const legacyRoutes={"mission": "mission", "work": "work", "team": "team", "join"
 function routeLegacyAnchor(){
   let legacy
   try{legacy=decodeURIComponent(location.hash.slice(1))}catch{return}
-  if(!Object.hasOwn(legacyRoutes,legacy)||document.getElementById(legacy))return
+  if(!Object.hasOwn(legacyRoutes,legacy))return
+  const targetElement=document.getElementById(legacy)
+  if(targetElement){
+    if(legacy==='donate'&&targetElement.tagName==='DETAILS')targetElement.open=true
+    return
+  }
   const target=new URL(legacyRoutes[legacy]+'.html',location.href)
   if(target.pathname===location.pathname)return
   target.search=location.search
@@ -629,4 +634,7 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
   finally{clearTimeout(timer);button.disabled=false}
 }
 setLanguage(language);
-document.querySelectorAll('a[href="#donate"]').forEach(a => a.onclick = () => document.querySelector('#donate').open = true);
+const donationDetails=document.querySelector('details#donate')
+if(donationDetails)document.querySelectorAll('a[href="#donate"]').forEach(a=>{
+  a.addEventListener('click',()=>{donationDetails.open=true})
+})
