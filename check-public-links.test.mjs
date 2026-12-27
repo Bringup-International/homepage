@@ -27,6 +27,15 @@ const inspect=(html,css='',map='')=>{
   const files={'index.html':html,'members.html':'<form id="inquiry"></form>','brand.css':css,'sitemap.xml':map}
   return inspectLinks(new Set(Object.keys(files)),name=>files[name]).errors
 }
+test('validates social preview images in either attribute order',()=>{
+  assert.deepEqual(inspect(
+    '<meta content="https://www.bringupus.org/lost.jpg" property="og:image">'+
+    "<meta name='twitter:image' content='/missing.png?v=2'>"+
+    '<meta property="og:image:secure_url" content=" ">'+
+    '<meta property="og:image:width" content="1200">'+
+    '<meta property="og:image" content="https://example.org/external.jpg">'
+  ),['index.html missing file lost.jpg','index.html missing file missing.png','index.html missing preview image URL'])
+})
 test('accepts local routes with language and fragment',()=>{
   assert.deepEqual(inspect('<a href="members.html?lang=ko#inquiry">'),[])
 })

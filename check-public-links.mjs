@@ -27,6 +27,12 @@ export function inspectLinks(files,load){
       errors.push(file+' missing anchor '+target+url.hash)
   }
   for(const [file,{html}] of pages){
+    for(const [tag] of html.matchAll(/<meta\b[^>]*>/gi)){
+      if(!/\s(?:property|name)\s*=\s*["'](?:og:image(?::(?:url|secure_url))?|twitter:image(?::src)?)["']/i.test(tag))continue
+      const image=tag.match(/\scontent\s*=\s*(["'])(.*?)\1/i)?.[2].trim()
+      if(image)check(file,image)
+      else errors.push(file+' missing preview image URL')
+    }
     for(const m of html.matchAll(/\s(?:href|src|poster|data-route)=["']([^"']+)["']/gi))check(file,m[1])
   }
   for(const file of files){
