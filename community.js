@@ -1,8 +1,16 @@
 const legacyRoutes={"mission": "mission", "work": "work", "team": "team", "join": "join", "members": "members", "relief": "work", "develop": "work", "exchange": "work", "inquiry": "members", "donate": "members", "saved": "members"};
-const legacy=location.hash.slice(1);
-if(Object.hasOwn(legacyRoutes,legacy)&&!document.getElementById(legacy)){
- location.replace(legacyRoutes[legacy]+'.html'+location.search+location.hash);
+function routeLegacyAnchor(){
+  let legacy
+  try{legacy=decodeURIComponent(location.hash.slice(1))}catch{return}
+  if(!Object.hasOwn(legacyRoutes,legacy)||document.getElementById(legacy))return
+  const target=new URL(legacyRoutes[legacy]+'.html',location.href)
+  if(target.pathname===location.pathname)return
+  target.search=location.search
+  target.hash=legacy
+  location.replace(target.href)
 }
+window.addEventListener('hashchange',routeLegacyAnchor)
+routeLegacyAnchor()
 
 const translations = {
   visitorName:["Name","이름"],
