@@ -14,6 +14,7 @@ const translations = {
   acceptedInquiry:["Thank you. Your message is queued for our team. We’ll reply by email.","문의가 접수되었습니다. 담당자가 이메일로 답변드립니다."],
   badInquiry:["Check your name, email address and message (up to 450 characters).","이름, 이메일 주소와 문의 내용(450자 이내)을 확인해 주세요."],
   limitInquiry:["Too many requests. Try again later or call (360) 305-2313.","접수 한도를 초과했습니다. 잠시 후 다시 시도하거나 (360) 305-2313으로 전화해 주세요."],
+  timeoutInquiry:["We couldn’t confirm receipt within 30 seconds. Your text is still here. Check your connection and retry once, or email contact@bringupus.org.","30초 안에 접수 여부를 확인하지 못했습니다. 입력 내용은 그대로 있습니다. 연결을 확인하고 한 번만 다시 시도하거나 contact@bringupus.org로 연락해 주세요."],
   failedInquiry:["We couldn’t confirm receipt. Retry or contact contact@bringupus.org.","접수 결과를 확인할 수 없습니다. 다시 시도하거나 contact@bringupus.org로 연락해 주세요."],
   requiredText:["Please enter a message.","문의 내용을 입력해 주세요."],
   nonprofit:["Washington nonprofit","워싱턴주 비영리법인"],
@@ -574,8 +575,10 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
   if(!data.name||!data.message){showStatus('badInquiry');return}
   button.disabled=true
   showStatus('sendingInquiry')
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),30000)
   try{
-    const response=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)})
+    const response=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal})
     const receipt=response.status===202?await response.json():null
     if(receipt?.accepted===true){
       const changed=Object.entries(fields()).some(([key,current])=>current!==data[key])
@@ -588,8 +591,8 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
         } catch {}
       }
     }else showStatus(response.status===429?'limitInquiry':response.status===400?'badInquiry':'failedInquiry')
-  }catch{showStatus('failedInquiry')}
-  finally{button.disabled=false}
+  }catch{showStatus(controller.signal.aborted?'timeoutInquiry':'failedInquiry')}
+  finally{clearTimeout(timer);button.disabled=false}
 }
 setLanguage(language);
 document.querySelectorAll('a[href="#donate"]').forEach(a => a.onclick = () => document.querySelector('#donate').open = true);
