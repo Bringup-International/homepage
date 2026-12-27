@@ -393,6 +393,14 @@ try { if (localStorage.getItem('bringup-language') === 'ko') language = 'ko'; } 
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 if (['ko','en'].includes(requestedLanguage)) language = requestedLanguage;
 function renderParticipation() {
+  // Keep the actual destination current for copied links and new tabs.
+  const ask = document.querySelector('#inquire');
+  if (ask) {
+    const dest = new URL(ask.dataset.route || 'members.html#inquiry', location.href);
+    dest.searchParams.set('lang', language);
+    dest.searchParams.set('topic', selectedWay);
+    ask.href = dest.href;
+  }
   const index = language === 'ko' ? 1 : 0;
   const detail = document.getElementById('participation-detail');
   if (!detail) return;
@@ -559,8 +567,6 @@ document.querySelectorAll('[data-save]').forEach(button => {
   button.onclick = () => toggleSaved(button.dataset.save);
 });
 const topic = document.querySelector('#topic');
-const ask=document.querySelector('#inquire');
-if(ask) ask.onclick=()=>{ask.href='members.html?lang='+language+'&topic='+selectedWay+'#inquiry'};
 const requestedTopic=new URLSearchParams(location.search).get('topic');
 if(topic && [...topic.options].some(o=>o.value===requestedTopic)) topic.value=requestedTopic;
 if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
