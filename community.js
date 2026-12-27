@@ -12,6 +12,8 @@ const translations = {
   sendingInquiry:["Submitting…","접수 중…"],
   acceptedEarlierInquiry:["Your original message was received. Your latest edits haven’t been sent.","처음 보낸 문의는 접수되었습니다. 전송 중 수정한 내용은 아직 보내지 않았습니다."],
   acceptedInquiry:["Thank you. Your message is queued for our team. We’ll reply by email.","문의가 접수되었습니다. 담당자가 이메일로 답변드립니다."],
+  missingInquiryName:["Enter your name. Spaces alone are not enough.","이름을 입력해 주세요. 공백만 입력할 수 없습니다."],
+  missingInquiryMessage:["Enter a message. Spaces alone are not enough.","문의 내용을 입력해 주세요. 공백만 입력할 수 없습니다."],
   badInquiry:["Check your name, email address and message (up to 450 characters).","이름, 이메일 주소와 문의 내용(450자 이내)을 확인해 주세요."],
   limitInquiry:["Too many requests. Try again later or call (360) 305-2313.","접수 한도를 초과했습니다. 잠시 후 다시 시도하거나 (360) 305-2313으로 전화해 주세요."],
   timeoutInquiry:["We couldn’t confirm receipt within 30 seconds. Your text is still here. Check your connection and retry once, or email contact@bringupus.org.","30초 안에 접수 여부를 확인하지 못했습니다. 입력 내용은 그대로 있습니다. 연결을 확인하고 한 번만 다시 시도하거나 contact@bringupus.org로 연락해 주세요."],
@@ -572,7 +574,25 @@ if(topic) document.querySelector('#inquiry').onsubmit=async event=>{
   const value=id=>form.querySelector('#'+id).value.trim()
   const fields=()=>({name:value('visitorName'),email:value('email'),message:value('message'),website:value('website'),topic:topic.value})
   const data={...fields(),lang:language}
-  if(!data.name||!data.message){showStatus('badInquiry');return}
+  for(const [id,key] of [['visitorName','missingInquiryName'],['message','missingInquiryMessage']]){
+    const field=form.querySelector('#'+id)
+    if(field.value.trim())continue
+    showStatus(key)
+    field.setAttribute('aria-invalid','true')
+    field.setAttribute('aria-describedby','sent')
+    field.focus()
+    const clear=()=>{
+      field.removeAttribute('aria-invalid')
+      field.removeAttribute('aria-describedby')
+      if(status.dataset.i18n===key){
+        delete status.dataset.i18n
+        status.textContent=''
+      }
+      field.removeEventListener('input',clear)
+    }
+    field.addEventListener('input',clear)
+    return
+  }
   button.disabled=true
   showStatus('sendingInquiry')
   const controller=new AbortController()
