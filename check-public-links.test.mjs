@@ -27,6 +27,13 @@ const inspect=(html,css='',map='')=>{
   const files={'index.html':html,'members.html':'<form id="inquiry"></form>','brand.css':css,'sitemap.xml':map}
   return inspectLinks(new Set(Object.keys(files)),name=>files[name]).errors
 }
+test('checks responsive and preload candidates without splitting URL commas',()=>{
+  assert.deepEqual(inspect(
+    '<source srcset="data:image/png;base64,AAAA 1x, /wide.jpg 2x">'+
+    "<img srcset='small.jpg, crop,large.jpg 800w'>"+
+    '<link imagesrcset="https://example.org/img.png 1x, retina.png 2x">'
+  ),['wide.jpg','small.jpg','crop,large.jpg','retina.png'].map(name=>'index.html missing file '+name))
+})
 test('validates social preview images in either attribute order',()=>{
   assert.deepEqual(inspect(
     '<meta content="https://www.bringupus.org/lost.jpg" property="og:image">'+

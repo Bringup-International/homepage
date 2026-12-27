@@ -27,6 +27,18 @@ export function inspectLinks(files,load){
       errors.push(file+' missing anchor '+target+url.hash)
   }
   for(const [file,{html}] of pages){
+    for(const [, ,list] of html.matchAll(/\s(?:image)?srcset\s*=\s*(["'])([\s\S]*?)\1/gi)){
+      // URLs can contain commas (including data URLs). Skip descriptors only after whitespace.
+      let rest=list.trim()
+      while(rest){
+        const token=rest.match(/^\S+/)[0]
+        const url=token.replace(/,+$/,'')
+        if(url)check(file,url)
+        rest=rest.slice(token.length)
+        if(token===url)rest=rest.replace(/^[^,]*(?:,|$)/,'')
+        rest=rest.trimStart()
+      }
+    }
     for(const [tag] of html.matchAll(/<meta\b[^>]*>/gi)){
       if(!/\s(?:property|name)\s*=\s*["'](?:og:image(?::(?:url|secure_url))?|twitter:image(?::src)?)["']/i.test(tag))continue
       const image=tag.match(/\scontent\s*=\s*(["'])(.*?)\1/i)?.[2].trim()
