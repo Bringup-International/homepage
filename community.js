@@ -41,7 +41,7 @@ const translations = {
   programLink:["Explore STATION 6103 and our programs","STATION 6103과 세 가지 사업 살펴보기"],
   portalInfo:["Use the secure member portal to manage your profile, report a gift or download an available receipt.","회원 포털에서 내 정보 관리, 후원 내역 신고, 발급된 영수증 다운로드를 할 수 있습니다."],
   giveLink:["Giving instructions and receipts","후원 방법과 영수증 안내"],
-  donate:["Giving","후원 안내"],
+  donate:["Donate","기부하기"],
   "menu": [
     "Menu",
     "메뉴"
