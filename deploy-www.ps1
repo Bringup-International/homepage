@@ -44,5 +44,9 @@ Write-Output "Verified $($files.Count) public files for $($hosting.site)"
 node ./check-public-links.mjs $dest
 if ($LASTEXITCODE -ne 0) {throw 'Public link check failed'}
 if ($StageOnly) {return}
-node bms-v2/node_modules/firebase-tools/lib/bin/firebase.js deploy --config firebase.www.json --only hosting:bringupus --project bringup-bms-prod --non-interactive
+$cli = Join-Path $PSScriptRoot '../bms-v2/node_modules/firebase-tools/lib/bin/firebase.js'
+if (!(Test-Path -LiteralPath $cli -PathType Leaf)) {
+    $cli = Join-Path $PSScriptRoot 'bms-v2/node_modules/firebase-tools/lib/bin/firebase.js'
+}
+node $cli deploy --config firebase.www.json --only hosting:bringupus --project bringup-bms-prod --non-interactive
 exit $LASTEXITCODE

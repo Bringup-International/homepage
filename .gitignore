@@ -13,4 +13,4 @@ verified-staff.json
 *.dpapi
 .firebase/
 firebase-debug*.log
-bms-v2/**/node_modules/
+/bms-v2/
