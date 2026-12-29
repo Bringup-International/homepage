@@ -380,8 +380,8 @@ const translations = {
     "Equip 7 훈련"
   ],
   "developDSquare": [
-    "STATION 6103",
-    "STATION 6103"
+    "D SQUARE PLUS",
+    "D SQUARE PLUS"
   ],
   "contactAddress": [
     "Business address",
