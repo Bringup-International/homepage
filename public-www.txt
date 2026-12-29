@@ -32,3 +32,14 @@ team.html
 work.html
 analytics.js
 measurement.html
+event-feeding-meal.jpg
+event-feeding-welcome.jpg
+event-feeding-line.jpg
+event-camp-poster.jpg
+event-camp-meeting.jpg
+event-camp-gathering.jpg
+event-equip-seven.mp4
+event-seattle-forum.jpg
+event-seattle-certificate.jpg
+albums.js
+albums.css

@@ -21,7 +21,7 @@ header nav a {white-space:nowrap}
 .member-grid {display:grid;grid-template-columns:1fr 1.15fr;gap:7%;align-items:start}
 #members h2 {font-family:Georgia,'Malgun Gothic',serif;font-weight:500}
 #members form {background:white;border-radius:10px;padding:clamp(20px,4vw,48px);min-width:0}
-#members :is(select,textarea) {display:block;width:100%;padding:12px;font:inherit;color:var(--navy);background:#fff;border:1px solid #72909b;border-radius:5px;margin:5px 0 16px}
+#members :is(#visitorName,#email,select,textarea) {display:block;box-sizing:border-box;min-width:0;width:100%;padding:12px;font:inherit;color:var(--navy);background:#fff;border:1px solid #72909b;border-radius:5px;margin:5px 0 16px}
 #members label {font-weight:650}
 #members a {overflow-wrap:anywhere}
 #saved {list-style:none;padding:0}

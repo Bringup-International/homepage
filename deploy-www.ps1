@@ -19,7 +19,7 @@ function Assert-PublicFile($item) {
     }
 }
 foreach ($f in $files) {
-    if ($f -cnotmatch '^(?:[a-z0-9-]+\.(?:html|css|js|png|jpg|gif|svg)|robots\.txt|sitemap\.xml)$') {
+    if ($f -cnotmatch '^(?:[a-z0-9-]+\.(?:html|css|js|png|jpg|gif|svg|mp4)|robots\.txt|sitemap\.xml)$') {
         throw 'Unsafe public filename'
     }
     Assert-PublicFile (Get-Item -Force -LiteralPath $f)
