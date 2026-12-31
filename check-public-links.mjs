@@ -6,6 +6,30 @@ const root=process.argv[2]||'.'
 const read=file=>readFileSync(join(root,file),'utf8')
 const files=new Set(readFileSync(new URL('./public-www.txt',import.meta.url),'utf8').trim().split(/\r?\n/))
 const origin='https://www.bringupus.org'
+// External portal routes are outside the local asset graph.
+export function donationErrors(file,html){
+  const localized=['index.html','join.html','members.html','mission.html','team.html','work.html'].includes(file)
+  const guide=/^give(-ko)?\.html$/.test(file)
+  const lang=file.endsWith('-ko.html')?'ko':'en'
+  const expected='https://member.bringupus.org/?lang='+lang+'#donate'
+  let buttons=0,guideLinks=0
+  const errors=[]
+  for(const [tag] of html.matchAll(/<a\b[^>]*>/gi)){
+    const attrs=Object.fromEntries([...tag.matchAll(/\s(class|href|data-portal|data-i18n)\s*=\s*(["'])(.*?)\2/gi)]
+      .map(([,key,,value])=>[key.toLowerCase(),value]))
+    const classes=(attrs.class||'').split(/\s+/)
+    const button=classes.includes('give-now')
+    if(button)buttons++
+    else if(guide&&classes.includes('cta')&&attrs.href===expected)guideLinks++
+    if(!button&&attrs['data-portal']!=='/#donate'&&attrs['data-i18n']!=='donate')continue
+    if(attrs.href!==expected||(localized&&attrs['data-portal']!=='/#donate'))
+      errors.push(file+' invalid donation route for '+lang)
+  }
+  if((localized||guide||/^(about|privacy|programs)(-ko)?\.html$/.test(file))&&!buttons)
+    errors.push(file+' missing donation button')
+  if(guide&&!guideLinks)errors.push(file+' missing guide donation link')
+  return errors
+}
 export function inspectLinks(files,load){
   const pages=new Map()
   for(const file of files){
@@ -58,6 +82,7 @@ export function inspectLinks(files,load){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   for(const file of files)if(!statSync(join(root,file)).isFile())throw Error('Missing asset '+file)
   const {pages,count,errors}=inspectLinks(files,read)
+  for(const [file,{html}] of pages)errors.push(...donationErrors(file,html))
   console.log(pages.size+' pages, '+count+' local references, '+errors.length+' errors')
   if(errors.length){console.error([...new Set(errors)].join('\n'));process.exitCode=1}
 }

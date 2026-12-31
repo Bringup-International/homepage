@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {inspectLinks} from './check-public-links.mjs'
+import {inspectLinks,donationErrors} from './check-public-links.mjs'
 
 test('contact form and bilingual disclosures cover the same inquiry fields',()=>{
   const read=name=>readFileSync(new URL(name,import.meta.url),'utf8')
@@ -72,4 +72,17 @@ test('WEB-P0 CLI exits nonzero on a missing local asset',()=>{
   const broken=run(['--import','data:text/javascript,'+encodeURIComponent(fixture)])
   assert.equal(broken.status,1)
   assert.match(broken.stderr,/index.html missing file missing-test-image.jpg/)
+})
+
+test('FIN-05 donation buttons retain the portal origin, language and donation anchor',()=>{
+  const read=file=>readFileSync(new URL(file,import.meta.url),'utf8')
+  for(const file of ['give.html','give-ko.html','index.html']){
+    const html=read(file)
+    assert.deepEqual(donationErrors(file,html),[])
+    for(const bad of [html.replaceAll('member.bringupus.org','example.test'),
+      html.replaceAll('#donate','#signup'),html.replaceAll('?lang=','?locale=')])
+      assert.ok(donationErrors(file,bad).length)
+  }
+  assert.ok(donationErrors('index.html',read('index.html').replaceAll('data-portal=','data-other=')).length)
+  assert.ok(donationErrors('give-ko.html',read('give-ko.html').replaceAll('class="cta"','')).length)
 })
